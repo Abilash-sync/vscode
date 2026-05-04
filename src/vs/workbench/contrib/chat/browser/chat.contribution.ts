@@ -1171,6 +1171,7 @@ configurationRegistry.registerConfiguration({
 				'chat.agents.config.locations.title',
 				"Agent File Locations",
 			),
+			order: 1,
 			markdownDescription: nls.localize(
 				'chat.agents.config.locations.description',
 				"Specify location(s) of custom agent files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.",
@@ -1182,6 +1183,7 @@ configurationRegistry.registerConfiguration({
 				[CLAUDE_AGENTS_SOURCE_FOLDER]: true,
 				[COPILOT_USER_AGENTS_SOURCE_FOLDER]: true,
 			},
+			disallowConfigurationDefault: true,
 			additionalProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
