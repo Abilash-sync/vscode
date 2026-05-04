@@ -1165,75 +1165,10 @@ configurationRegistry.registerConfiguration({
 				},
 			],
 		},
-		[PromptsConfig.AGENTS_LOCATION_KEY]: {
-			type: 'object',
-			title: nls.localize(
-				'chat.agents.config.locations.title',
-				"Agent File Locations",
-			),
-			order: 1,
-			markdownDescription: nls.localize(
-				'chat.agents.config.locations.description',
-				"Specify location(s) of custom agent files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.",
-				AGENT_FILE_EXTENSION,
-				AGENT_DOCUMENTATION_URL,
-			),
-			default: {
-				[AGENTS_SOURCE_FOLDER]: true,
-				[CLAUDE_AGENTS_SOURCE_FOLDER]: true,
-				[COPILOT_USER_AGENTS_SOURCE_FOLDER]: true,
-			},
-			disallowConfigurationDefault: true,
-			additionalProperties: { type: 'boolean' },
-			propertyNames: {
-				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.agentLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
-			},
-			restricted: true,
-			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
-			examples: [
-				{
-					[AGENTS_SOURCE_FOLDER]: true,
-				},
-				{
-					[AGENTS_SOURCE_FOLDER]: true,
-					'my-agents': true,
-					'../shared-agents': true,
-					'~/.copilot/agents': true,
-				},
-			],
-		},
-		[PromptsConfig.USE_AGENT_MD]: {
-			type: 'boolean',
-			title: nls.localize('chat.useAgentMd.title', "Use AGENTS.md file",),
-			markdownDescription: nls.localize('chat.useAgentMd.description', "Controls whether instructions from `AGENTS.md` file found in a workspace roots are attached to all chat requests.",),
-			default: true,
-			restricted: true,
-			disallowConfigurationDefault: true,
-			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions']
-		},
-		[PromptsConfig.USE_NESTED_AGENT_MD]: {
-			type: 'boolean',
-			title: nls.localize('chat.useNestedAgentMd.title', "Use nested AGENTS.md files",),
-			markdownDescription: nls.localize('chat.useNestedAgentMd.description', "Controls whether instructions from nested `AGENTS.md` files found in the workspace are listed in all chat requests. The language model can load these skills on-demand if the `read` tool is available.",),
-			default: false,
-			restricted: true,
-			disallowConfigurationDefault: true,
-			tags: ['experimental', 'prompts', 'reusable prompts', 'prompt snippets', 'instructions']
-		},
 		[PromptsConfig.USE_CLAUDE_MD]: {
 			type: 'boolean',
 			title: nls.localize('chat.useClaudeMd.title', "Use CLAUDE.md file",),
 			markdownDescription: nls.localize('chat.useClaudeMd.description', "Controls whether instructions from `CLAUDE.md` file found in workspace roots, .claude and ~/.claude folder are attached to all chat requests.",),
-			default: true,
-			restricted: true,
-			disallowConfigurationDefault: true,
-			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions']
-		},
-		[PromptsConfig.USE_AGENT_SKILLS]: {
-			type: 'boolean',
-			title: nls.localize('chat.useAgentSkills.title', "Use Agent skills",),
-			markdownDescription: nls.localize('chat.useAgentSkills.description', "Controls whether skills are provided as specialized capabilities to the chat requests. Skills are loaded from the folders configured in `#chat.agentSkillsLocations#`. The language model can load these skills on-demand if the `read` tool is available. Learn more about [Agent Skills](https://aka.ms/vscode-agent-skills).",),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1277,37 +1212,6 @@ configurationRegistry.registerConfiguration({
 			restricted: true,
 			disallowConfigurationDefault: true,
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions']
-		},
-		[PromptsConfig.SKILLS_LOCATION_KEY]: {
-			type: 'object',
-			title: nls.localize('chat.agentSkillsLocations.title', "Agent Skills Locations",),
-			markdownDescription: nls.localize(
-				'chat.agentSkillsLocations.description',
-				"Specify location(s) of agent skills (`{0}`) that can be used in Chat Sessions. [Learn More]({1}).\n\nEach path should contain skill subfolders with SKILL.md files (e.g., add `my-skills` if you have `my-skills/skillA/SKILL.md`). Relative paths are resolved from the root folder(s) of your workspace.",
-				SKILL_FILENAME,
-				SKILL_DOCUMENTATION_URL,
-			),
-			default: {
-				...DEFAULT_SKILL_SOURCE_FOLDERS.map((folder) => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
-			},
-			additionalProperties: { type: 'boolean' },
-			propertyNames: {
-				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.agentSkillsLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
-			},
-			restricted: true,
-			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
-			examples: [
-				{
-					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
-				},
-				{
-					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
-					'my-skills': true,
-					'../shared-skills': true,
-					'~/.custom/skills': true,
-				},
-			],
 		},
 		[PromptsConfig.HOOKS_LOCATION_KEY]: {
 			type: 'object',
@@ -1574,6 +1478,109 @@ configurationRegistry.registerConfiguration({
 			tags: ['preview'],
 			description: nls.localize('chat.customizations.harnessSelector.enabled', "Controls whether the harness selector is shown in the Chat Customizations editor sidebar. When disabled, the editor always shows all customizations without filtering."),
 			default: true,
+		},
+	}
+});
+
+configurationRegistry.registerConfiguration({
+	id: 'agent',
+	title: nls.localize('agentConfigurationTitle', "Agent"),
+	type: 'object',
+	properties: {
+		[PromptsConfig.AGENTS_LOCATION_KEY]: {
+			type: 'object',
+			title: nls.localize(
+				'chat.agents.config.locations.title',
+				"Agent File Locations",
+			),
+			markdownDescription: nls.localize(
+				'chat.agents.config.locations.description',
+				"Specify location(s) of custom agent files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.",
+				AGENT_FILE_EXTENSION,
+				AGENT_DOCUMENTATION_URL,
+			),
+			default: {
+				[AGENTS_SOURCE_FOLDER]: true,
+				[CLAUDE_AGENTS_SOURCE_FOLDER]: true,
+				[COPILOT_USER_AGENTS_SOURCE_FOLDER]: true,
+			},
+			disallowConfigurationDefault: true,
+			additionalProperties: { type: 'boolean' },
+			propertyNames: {
+				pattern: VALID_PROMPT_FOLDER_PATTERN,
+				patternErrorMessage: nls.localize('chat.agentLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
+			},
+			restricted: true,
+			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
+			examples: [
+				{
+					[AGENTS_SOURCE_FOLDER]: true,
+				},
+				{
+					[AGENTS_SOURCE_FOLDER]: true,
+					'my-agents': true,
+					'../shared-agents': true,
+					'~/.copilot/agents': true,
+				},
+			],
+		},
+		[PromptsConfig.USE_AGENT_MD]: {
+			type: 'boolean',
+			title: nls.localize('chat.useAgentMd.title', "Use AGENTS.md file",),
+			markdownDescription: nls.localize('chat.useAgentMd.description', "Controls whether instructions from `AGENTS.md` file found in a workspace roots are attached to all chat requests.",),
+			default: true,
+			restricted: true,
+			disallowConfigurationDefault: true,
+			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions']
+		},
+		[PromptsConfig.USE_NESTED_AGENT_MD]: {
+			type: 'boolean',
+			title: nls.localize('chat.useNestedAgentMd.title', "Use nested AGENTS.md files",),
+			markdownDescription: nls.localize('chat.useNestedAgentMd.description', "Controls whether instructions from nested `AGENTS.md` files found in the workspace are listed in all chat requests. The language model can load these skills on-demand if the `read` tool is available.",),
+			default: false,
+			restricted: true,
+			disallowConfigurationDefault: true,
+			tags: ['experimental', 'prompts', 'reusable prompts', 'prompt snippets', 'instructions']
+		},
+		[PromptsConfig.USE_AGENT_SKILLS]: {
+			type: 'boolean',
+			title: nls.localize('chat.useAgentSkills.title', "Use Agent skills",),
+			markdownDescription: nls.localize('chat.useAgentSkills.description', "Controls whether skills are provided as specialized capabilities to the chat requests. Skills are loaded from the folders configured in `#chat.agentSkillsLocations#`. The language model can load these skills on-demand if the `read` tool is available. Learn more about [Agent Skills](https://aka.ms/vscode-agent-skills).",),
+			default: true,
+			restricted: true,
+			disallowConfigurationDefault: true,
+			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions']
+		},
+		[PromptsConfig.SKILLS_LOCATION_KEY]: {
+			type: 'object',
+			title: nls.localize('chat.agentSkillsLocations.title', "Agent Skills Locations",),
+			markdownDescription: nls.localize(
+				'chat.agentSkillsLocations.description',
+				"Specify location(s) of agent skills (`{0}`) that can be used in Chat Sessions. [Learn More]({1}).\n\nEach path should contain skill subfolders with SKILL.md files (e.g., add `my-skills` if you have `my-skills/skillA/SKILL.md`). Relative paths are resolved from the root folder(s) of your workspace.",
+				SKILL_FILENAME,
+				SKILL_DOCUMENTATION_URL,
+			),
+			default: {
+				...DEFAULT_SKILL_SOURCE_FOLDERS.map((folder) => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+			},
+			additionalProperties: { type: 'boolean' },
+			propertyNames: {
+				pattern: VALID_PROMPT_FOLDER_PATTERN,
+				patternErrorMessage: nls.localize('chat.agentSkillsLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
+			},
+			restricted: true,
+			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
+			examples: [
+				{
+					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
+				},
+				{
+					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
+					'my-skills': true,
+					'../shared-skills': true,
+					'~/.custom/skills': true,
+				},
+			],
 		},
 	}
 });
