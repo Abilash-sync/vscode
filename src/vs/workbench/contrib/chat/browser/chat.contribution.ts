@@ -54,7 +54,7 @@ import { ChatTodoListService, IChatTodoListService } from '../common/tools/chatT
 import { ChatTransferService, IChatTransferService } from '../common/model/chatTransferService.js';
 import { IChatVariablesService } from '../common/attachments/chatVariables.js';
 import { ChatWidgetHistoryService, IChatWidgetHistoryService } from '../common/widget/chatWidgetHistoryService.js';
-import { ChatAgentLocation, ChatConfiguration, ChatNotificationMode, ChatPermissionLevel } from '../common/constants.js';
+import { AgentConfiguration, ChatAgentLocation, ChatConfiguration, ChatNotificationMode, ChatPermissionLevel } from '../common/constants.js';
 import { ILanguageModelIgnoredFilesService, LanguageModelIgnoredFilesService } from '../common/ignoredFiles.js';
 import { ILanguageModelsService, LanguageModelsService } from '../common/languageModels.js';
 import { ILanguageModelStatsService, LanguageModelStatsService } from '../common/languageModelStats.js';
@@ -250,30 +250,14 @@ configurationRegistry.registerConfiguration({
 			description: nls.localize('interactiveSession.editor.lineHeight', "Controls the line height in pixels in chat codeblocks. Use 0 to compute the line height from the font size."),
 			default: 0
 		},
-		[ChatConfiguration.AgentStatusEnabled]: {
-			type: 'string',
-			enum: ['hidden', 'badge', 'compact'],
-			enumDescriptions: [
-				nls.localize('chat.agentsControl.hidden', "The agent status indicator is hidden from the title bar."),
-				nls.localize('chat.agentsControl.badge', "Shows the agent status as a badge next to the command center."),
-				nls.localize('chat.agentsControl.compact', "Replaces the command center search box with a compact agent status indicator and unified chat widget."),
-			],
-			markdownDescription: nls.localize('chat.agentsControl.enabled', "Controls how the 'Agent Status' indicator appears in the title bar command center. When set to `hidden`, the indicator is not shown. Other values show the indicator and automatically enable {0}. The unread and in-progress session indicators require {1} to be enabled.", '`#window.commandCenter#`', '`#chat.viewSessions.enabled#`'),
-			default: 'compact',
-			tags: ['experimental']
-		},
+
 		[ChatConfiguration.UnifiedAgentsBar]: {
 			type: 'boolean',
 			markdownDescription: nls.localize('chat.unifiedAgentsBar.enabled', "Replaces the command center search box with a unified chat and search widget."),
 			default: false,
 			tags: ['experimental']
 		},
-		[ChatConfiguration.AgentSessionProjectionEnabled]: {
-			type: 'boolean',
-			markdownDescription: nls.localize('chat.agentSessionProjection.enabled', "Controls whether Agent Session Projection mode is enabled for reviewing agent sessions in a focused workspace."),
-			default: false,
-			tags: ['experimental'],
-		},
+
 		'chat.implicitContext.enabled': {
 			type: 'object',
 			description: nls.localize('chat.implicitContext.enabled.1', "Enables automatically using the active editor as chat context for specified chat locations."),
@@ -851,77 +835,8 @@ configurationRegistry.registerConfiguration({
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 		},
-		[ChatConfiguration.AgentEnabled]: {
-			type: 'boolean',
-			description: nls.localize('chat.agent.enabled.description', "When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used."),
-			default: true,
-			order: 1,
-			policy: {
-				name: 'ChatAgentMode',
-				category: PolicyCategory.InteractiveSession,
-				minimumVersion: '1.99',
-				value: (policyData) => policyData.chat_agent_enabled === false ? false : undefined,
-				localization: {
-					description: {
-						key: 'chat.agent.enabled.description',
-						value: nls.localize('chat.agent.enabled.description', "When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used."),
-					}
-				}
-			}
-		},
-		[AgentNetworkDomainSettingId.NetworkFilter]: {
-			markdownDescription: nls.localize('chat.agent.networkFilter', "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.", `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``),
-			type: 'boolean',
-			default: false,
-			restricted: true,
-			policy: {
-				name: 'ChatAgentNetworkFilter',
-				category: PolicyCategory.InteractiveSession,
-				minimumVersion: '1.116',
-				localization: {
-					description: {
-						key: 'chat.agent.networkFilter',
-						value: nls.localize('chat.agent.networkFilter', "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.", `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``),
-					}
-				}
-			}
-		},
-		[AgentNetworkDomainSettingId.AllowedNetworkDomains]: {
-			markdownDescription: nls.localize('chat.agent.allowedNetworkDomains', "Allowed domains for network access by agent tools (fetch tool, integrated browser). Applies when {0} or {1} is enabled. When {1} is enabled, this also configures terminal sandbox networking. Supports wildcards like {2}. When both allowed and denied lists are empty, all domains are blocked. Denied domains (see {3}) take precedence.", `\`#${AgentNetworkDomainSettingId.NetworkFilter}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``, '`*.example.com`', `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``),
-			type: 'array',
-			items: { type: 'string' },
-			default: [],
-			restricted: true,
-			policy: {
-				name: 'ChatAgentAllowedNetworkDomains',
-				category: PolicyCategory.InteractiveSession,
-				minimumVersion: '1.116',
-				localization: {
-					description: {
-						key: 'chat.agent.allowedNetworkDomains',
-						value: nls.localize('chat.agent.allowedNetworkDomains', "Allowed domains for network access by agent tools (fetch tool, integrated browser). Applies when {0} or {1} is enabled. When {1} is enabled, this also configures terminal sandbox networking. Supports wildcards like {2}. When both allowed and denied lists are empty, all domains are blocked. Denied domains (see {3}) take precedence.", `\`#${AgentNetworkDomainSettingId.NetworkFilter}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``, '`*.example.com`', `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``),
-					}
-				}
-			}
-		},
-		[AgentNetworkDomainSettingId.DeniedNetworkDomains]: {
-			markdownDescription: nls.localize('chat.agent.deniedNetworkDomains', "Denied domains for network access by agent tools (fetch tool, integrated browser). Applies when {0} or {1} is enabled. When {1} is enabled, this also configures terminal sandbox networking. Takes precedence over {2}. Supports wildcards like {3}.", `\`#${AgentNetworkDomainSettingId.NetworkFilter}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``, `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, '`*.example.com`'),
-			type: 'array',
-			items: { type: 'string' },
-			default: [],
-			restricted: true,
-			policy: {
-				name: 'ChatAgentDeniedNetworkDomains',
-				category: PolicyCategory.InteractiveSession,
-				minimumVersion: '1.116',
-				localization: {
-					description: {
-						key: 'chat.agent.deniedNetworkDomains',
-						value: nls.localize('chat.agent.deniedNetworkDomains', "Denied domains for network access by agent tools (fetch tool, integrated browser). Applies when {0} or {1} is enabled. When {1} is enabled, this also configures terminal sandbox networking. Takes precedence over {2}. Supports wildcards like {3}.", `\`#${AgentNetworkDomainSettingId.NetworkFilter}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``, `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, '`*.example.com`'),
-					}
-				}
-			}
-		},
+
+
 		[AgentNetworkDomainSettingId.DeprecatedOldAllowedNetworkDomains]: {
 			type: 'array',
 			items: { type: 'string' },
@@ -1030,12 +945,7 @@ configurationRegistry.registerConfiguration({
 			description: nls.localize('chat.mathEnabled.description', "Enable math rendering in chat responses using KaTeX."),
 			default: true,
 		},
-		[ChatConfiguration.ShowCodeBlockProgressAnimation]: {
-			type: 'boolean',
-			description: nls.localize('chat.codeBlock.showProgressAnimation.description', "When applying edits, show a progress animation in the code block pill. If disabled, shows the progress percentage instead."),
-			default: true,
-			tags: ['experimental'],
-		},
+
 		[mcpDiscoverySection]: {
 			type: 'object',
 			properties: Object.fromEntries(allDiscoverySources.map(k => [k, { type: 'boolean', description: discoverySourceSettingsLabel[k] }])),
@@ -1397,42 +1307,7 @@ configurationRegistry.registerConfiguration({
 			default: true,
 			description: nls.localize('chat.tools.todos.showWidget', "Controls whether to show the todo list widget above the chat input. When enabled, the widget displays todo items created by the agent and updates as progress is made."),
 		},
-		[ChatConfiguration.ThinkingStyle]: {
-			type: 'string',
-			default: 'fixedScrolling',
-			enum: ['collapsed', 'collapsedPreview', 'fixedScrolling'],
-			enumDescriptions: [
-				nls.localize('chat.agent.thinkingMode.collapsed', "Thinking parts will be collapsed by default."),
-				nls.localize('chat.agent.thinkingMode.collapsedPreview', "Thinking parts will be expanded first, then collapse once we reach a part that is not thinking."),
-				nls.localize('chat.agent.thinkingMode.fixedScrolling', "Show thinking in a fixed-height streaming panel that auto-scrolls; click header to expand to full height."),
-			],
-			description: nls.localize('chat.agent.thinkingStyle', "Controls how thinking is rendered."),
-			tags: ['experimental'],
-		},
-		[ChatConfiguration.ThinkingGenerateTitles]: {
-			type: 'boolean',
-			default: true,
-			description: nls.localize('chat.agent.thinking.generateTitles', "Controls whether to use an LLM to generate summary titles for thinking sections."),
-			tags: ['experimental'],
-		},
-		'chat.agent.thinking.collapsedTools': {
-			type: 'string',
-			default: 'always',
-			enum: ['off', 'withThinking', 'always'],
-			enumDescriptions: [
-				nls.localize('chat.agent.thinking.collapsedTools.off', "Tool calls are shown separately, not collapsed into thinking."),
-				nls.localize('chat.agent.thinking.collapsedTools.withThinking', "Tool calls are collapsed into thinking sections when thinking is present."),
-				nls.localize('chat.agent.thinking.collapsedTools.always', "Tool calls are always collapsed, even without thinking."),
-			],
-			markdownDescription: nls.localize('chat.agent.thinking.collapsedTools', "Controls how tool calls are displayed in relation to thinking sections."),
-			tags: ['experimental'],
-		},
-		[ChatConfiguration.TerminalToolsInThinking]: {
-			type: 'boolean',
-			default: true,
-			markdownDescription: nls.localize('chat.agent.thinking.terminalTools', "When enabled, terminal tool calls are displayed inside the thinking dropdown with a simplified view."),
-			tags: ['experimental'],
-		},
+
 		[ChatConfiguration.SimpleTerminalCollapsible]: {
 			type: 'boolean',
 			default: true,
@@ -1699,6 +1574,95 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 			pairs.push([AgentNetworkDomainSettingId.DeprecatedOldDeniedNetworkDomains, { value: undefined }]);
 			if (value !== undefined && accessor(AgentNetworkDomainSettingId.DeniedNetworkDomains) === undefined) {
 				pairs.push([AgentNetworkDomainSettingId.DeniedNetworkDomains, { value }]);
+			}
+			return pairs;
+		}
+	},
+	// Migrate agent settings from chat.* to agent.*
+	{
+		key: 'chat.agent.enabled',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.enabled', { value: undefined }]);
+			if (value !== undefined && accessor('agent.enabled') === undefined) {
+				pairs.push(['agent.enabled', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agentsControl.enabled',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agentsControl.enabled', { value: undefined }]);
+			if (value !== undefined && accessor('agent.statusIndicator') === undefined) {
+				pairs.push(['agent.statusIndicator', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agentSessionProjection.enabled',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agentSessionProjection.enabled', { value: undefined }]);
+			if (value !== undefined && accessor('agent.sessionProjection.enabled') === undefined) {
+				pairs.push(['agent.sessionProjection.enabled', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agent.thinkingStyle',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.thinkingStyle', { value: undefined }]);
+			if (value !== undefined && accessor('agent.thinkingStyle') === undefined) {
+				pairs.push(['agent.thinkingStyle', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agent.thinking.generateTitles',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.thinking.generateTitles', { value: undefined }]);
+			if (value !== undefined && accessor('agent.thinking.generateTitles') === undefined) {
+				pairs.push(['agent.thinking.generateTitles', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agent.thinking.collapsedTools',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.thinking.collapsedTools', { value: undefined }]);
+			if (value !== undefined && accessor('agent.thinking.collapsedTools') === undefined) {
+				pairs.push(['agent.thinking.collapsedTools', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agent.thinking.terminalTools',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.thinking.terminalTools', { value: undefined }]);
+			if (value !== undefined && accessor('agent.thinking.terminalTools') === undefined) {
+				pairs.push(['agent.thinking.terminalTools', { value }]);
+			}
+			return pairs;
+		}
+	},
+	{
+		key: 'chat.agent.codeBlockProgress',
+		migrateFn: (value, accessor) => {
+			const pairs: ConfigurationKeyValuePairs = [];
+			pairs.push(['chat.agent.codeBlockProgress', { value: undefined }]);
+			if (value !== undefined && accessor('agent.codeBlockProgress') === undefined) {
+				pairs.push(['agent.codeBlockProgress', { value }]);
 			}
 			return pairs;
 		}

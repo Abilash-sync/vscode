@@ -91,6 +91,23 @@ export enum ChatConfiguration {
 }
 
 /**
+ * Agent-specific configuration keys
+ */
+export enum AgentConfiguration {
+	Enabled = 'agent.enabled',
+	NetworkFilterEnabled = 'agent.networkFilter.enabled',
+	NetworkFilterAllowedDomains = 'agent.networkFilter.allowedDomains',
+	NetworkFilterDeniedDomains = 'agent.networkFilter.deniedDomains',
+	StatusIndicator = 'agent.statusIndicator',
+	SessionProjectionEnabled = 'agent.sessionProjection.enabled',
+	ThinkingStyle = 'agent.thinkingStyle',
+	ThinkingGenerateTitles = 'agent.thinking.generateTitles',
+	ThinkingCollapsedTools = 'agent.thinking.collapsedTools',
+	ThinkingTerminalTools = 'agent.thinking.terminalTools',
+	CodeBlockProgress = 'agent.codeBlockProgress',
+}
+
+/**
  * The "kind" of agents for custom agents.
  */
 export enum ChatModeKind {
