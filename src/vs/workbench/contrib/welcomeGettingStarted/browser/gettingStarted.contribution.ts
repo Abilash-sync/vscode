@@ -41,7 +41,7 @@ registerAction2(class extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.openWalkthrough',
-			title: localize2('miWelcome', 'Welcome'),
+			title: localize2('miWelcome', 'Welcome to the AI-integrated IDE'),
 			category: Categories.Help,
 			f1: true,
 			menu: {
@@ -118,14 +118,14 @@ Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane
 	EditorPaneDescriptor.create(
 		GettingStartedPage,
 		GettingStartedPage.ID,
-		localize('welcome', "Welcome")
+		localize('welcome', "Welcome to the AI-integrated IDE")
 	),
 	[
 		new SyncDescriptor(GettingStartedInput)
 	]
 );
 
-const category = localize2('welcome', "Welcome");
+const category = localize2('welcome', "Welcome to the AI-integrated IDE");
 
 registerAction2(class extends Action2 {
 	constructor() {

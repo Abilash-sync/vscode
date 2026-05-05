@@ -194,7 +194,7 @@ export class SessionsWalkthroughOverlay extends Disposable {
 
 		// Always show the welcome title/subtitle with sign-in buttons,
 		// whether it's the first launch or a returning user who is signed out.
-		const titleEl = append(right, $('h2', undefined, localize('walkthrough.welcome.title', "Welcome to {0}", productName)));
+		const titleEl = append(right, $('h2', undefined, localize('walkthrough.welcome.title', "Welcome to the AI-integrated IDE")));
 		const subtitleEl = append(right, $('p', undefined, localize('walkthrough.welcome.subtitle', "Your AI-powered application where agents explore, build, and iterate with you.")));
 		append(right, $('p.sessions-walkthrough-tagline', undefined, localize('walkthrough.welcome.tagline', "Happy Agentic Coding!")));
 
@@ -282,7 +282,7 @@ export class SessionsWalkthroughOverlay extends Disposable {
 		this._isShowingWelcome = true;
 		this.disclaimerElement.classList.toggle('hidden', this.disclaimerLinks.length === 0);
 
-		append(right, $('h2', undefined, localize('walkthrough.welcome.title', "Welcome to {0}", productName)));
+		append(right, $('h2', undefined, localize('walkthrough.welcome.title', "Welcome to the AI-integrated IDE")));
 		append(right, $('p', undefined, localize('walkthrough.welcome.subtitle', "Your AI-powered application where agents explore, build, and iterate with you.")));
 		append(right, $('p.sessions-walkthrough-tagline', undefined, localize('walkthrough.welcome.tagline', "Happy Agentic Coding!")));
 
