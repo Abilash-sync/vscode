@@ -921,7 +921,7 @@ export class GettingStartedPage extends EditorPane {
 		}));
 
 		const header = $('.header', {},
-			$('h1.product-name.caption', {}, localize('welcome.aiIntegratedIDE', "Welcome to the AI‑integrated IDE")),
+			$('h1.product-name.caption', {}, localize('welcome.codestudioIDE', "Codestudio IDE")),
 			$('p.subtitle.description', {}, localize({ key: 'gettingStarted.editingEvolved', comment: ['Shown as subtitle on the Welcome page.'] }, "Editing evolved"))
 		);
 
