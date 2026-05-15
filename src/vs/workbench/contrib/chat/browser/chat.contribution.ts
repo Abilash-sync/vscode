@@ -27,6 +27,7 @@ import product from '../../../../platform/product/common/product.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { type ConfigurationKeyValuePairs, Extensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
+import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
@@ -54,7 +55,7 @@ import { ChatTodoListService, IChatTodoListService } from '../common/tools/chatT
 import { ChatTransferService, IChatTransferService } from '../common/model/chatTransferService.js';
 import { IChatVariablesService } from '../common/attachments/chatVariables.js';
 import { ChatWidgetHistoryService, IChatWidgetHistoryService } from '../common/widget/chatWidgetHistoryService.js';
-import { ChatAgentLocation, ChatConfiguration, ChatNotificationMode, ChatPermissionLevel } from '../common/constants.js';
+import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatNotificationMode, ChatPermissionLevel } from '../common/constants.js';
 import { ILanguageModelIgnoredFilesService, LanguageModelIgnoredFilesService } from '../common/ignoredFiles.js';
 import { ILanguageModelsService, LanguageModelsService } from '../common/languageModels.js';
 import { ILanguageModelStatsService, LanguageModelStatsService } from '../common/languageModelStats.js';
@@ -2115,6 +2116,50 @@ class ToolReferenceNamesContribution extends Disposable implements IWorkbenchCon
 	}
 }
 
+class ChatAgentReadyNotificationContribution extends Disposable implements IWorkbenchContribution {
+
+	static readonly ID = 'workbench.contrib.chatAgentReadyNotification';
+
+	private _hasNotified = false;
+
+	constructor(
+		@IChatAgentService private readonly _chatAgentService: IChatAgentService,
+		@INotificationService private readonly _notificationService: INotificationService,
+	) {
+		super();
+
+		// Check in case the default agent has already been activated by the time we run.
+		if (this._tryNotify()) {
+			return;
+		}
+
+		// Otherwise, wait for it to become ready.
+		this._register(this._chatAgentService.onDidChangeAgents(() => {
+			this._tryNotify();
+		}));
+	}
+
+	private _tryNotify(): boolean {
+		if (this._hasNotified) {
+			return true;
+		}
+
+		const defaultAgent = this._chatAgentService.getDefaultAgent(ChatAgentLocation.Chat, ChatModeKind.Agent);
+		if (!defaultAgent) {
+			return false;
+		}
+
+		// Skip the bootstrap/setup placeholder agents — wait for the real agent.
+		if (defaultAgent.isCore || defaultAgent.id === 'chat.setup') {
+			return false;
+		}
+
+		this._hasNotified = true;
+		this._notificationService.info(nls.localize('chat.agentReady', "Agent is ready to use."));
+		return true;
+	}
+}
+
 AccessibleViewRegistry.register(new ChatTerminalOutputAccessibleView());
 AccessibleViewRegistry.register(new ChatResponseAccessibleView());
 AccessibleViewRegistry.register(new PanelChatAccessibilityHelp());
@@ -2154,6 +2199,7 @@ registerWorkbenchContribution2(ChatForegroundSessionCountContribution.ID, ChatFo
 registerWorkbenchContribution2(ChatAgentActionsContribution.ID, ChatAgentActionsContribution, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(HookSchemaAssociationContribution.ID, HookSchemaAssociationContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(ToolReferenceNamesContribution.ID, ToolReferenceNamesContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(ChatAgentReadyNotificationContribution.ID, ChatAgentReadyNotificationContribution, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(ChatAgentRecommendation.ID, ChatAgentRecommendation, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(ChatEditingEditorAccessibility.ID, ChatEditingEditorAccessibility, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(ChatQueuePickerRendering.ID, ChatQueuePickerRendering, WorkbenchPhase.BlockRestore);
