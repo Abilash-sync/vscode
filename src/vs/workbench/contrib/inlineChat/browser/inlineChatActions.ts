@@ -27,6 +27,8 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { IChatEditingService } from '../../chat/common/editing/chatEditingService.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
+import { ChatMode } from '../../chat/common/chatModes.js';
+import { ChatConfiguration } from '../../chat/common/constants.js';
 import { ChatEntitlementContextKeys } from '../../../services/chat/common/chatEntitlementService.js';
 import { NOTEBOOK_IS_ACTIVE_EDITOR } from '../../notebook/common/notebookContextKeys.js';
 
@@ -70,10 +72,6 @@ export class StartSessionAction extends Action2 {
 				group: '1_chat',
 				order: 3,
 				when: ContextKeyExpr.and(inlineChatContextKey, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()))
-			}, {
-				id: MenuId.ChatTitleBarMenu,
-				group: 'a_open',
-				order: 3,
 			}]
 		});
 	}
@@ -129,6 +127,51 @@ MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
 		shortTitle: localize('editCodeShort', "Ask for Edits"),
 		icon: Codicon.sparkle,
 	}
+});
+
+MenuRegistry.appendMenuItem(MenuId.ChatTitleBarMenu, {
+	group: 'a_open',
+	order: 3,
+	when: ContextKeyExpr.and(inlineChatContextKey, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate())),
+	command: {
+		id: ACTION_START,
+		title: localize('openInlineChat', 'Open Inline Chat'),
+		shortTitle: localize('openInlineChatShort', 'Inline Chat'),
+		icon: START_INLINE_CHAT,
+	}
+});
+
+MenuRegistry.appendMenuItem(MenuId.ChatTitleBarMenu, {
+	group: 'a_open',
+	order: 3.1,
+	when: ContextKeyExpr.and(
+		inlineChatContextKey,
+		ContextKeyExpr.has(`config.${ChatConfiguration.AgentEnabled}`),
+		ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate())
+	),
+	command: {
+		id: 'inlineChat.start.agent',
+		title: localize('openAgentInlineChat', 'Open Agent Inline Chat'),
+		shortTitle: localize('openAgentInlineChatShort', 'Agent Inline Chat'),
+		icon: Codicon.agent,
+	}
+});
+
+CommandsRegistry.registerCommand('inlineChat.start.agent', async accessor => {
+	const codeEditorService = accessor.get(ICodeEditorService);
+	const editor = codeEditorService.getActiveCodeEditor();
+	if (!editor || editor.isSimpleWidget) {
+		return;
+	}
+
+	const ctrl = InlineChatController.get(editor);
+	if (!ctrl) {
+		return;
+	}
+
+	await ctrl.run({
+		modelSelector: { vendor: ChatMode.Agent.id }
+	});
 });
 
 export class FocusInlineChat extends EditorAction2 {
