@@ -67,7 +67,7 @@ export class StartSessionAction extends Action2 {
 			icon: START_INLINE_CHAT,
 			menu: [{
 				id: MenuId.EditorContext,
-				group: '1_chat',
+				group: '1_inline',
 				order: 3,
 				when: ContextKeyExpr.and(inlineChatContextKey, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()))
 			}, {
@@ -120,7 +120,7 @@ export class StartSessionAction extends Action2 {
 // --- InlineChatEditorAffordance menu ---
 
 MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
-	group: '0_chat',
+	group: '0_inline',
 	order: 1,
 	when: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.hasNonEmptySelection, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()), ChatEntitlementContextKeys.Setup.hidden.negate()),
 	command: {
@@ -416,12 +416,12 @@ export class AskInChatAction extends EditorAction2 {
 			icon: Codicon.chatSparkle,
 			menu: [{
 				id: MenuId.EditorContext,
-				group: '1_chat',
+				group: '1_inline',
 				order: 3,
 				when: ContextKeyExpr.and(inlineChatContextKey, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
 			}, {
 				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
+				group: '0_inline',
 				order: 1,
 				when: ContextKeyExpr.and(EditorContextKeys.hasNonEmptySelection, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
 			}]

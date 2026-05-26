@@ -181,7 +181,7 @@ class AttachFileToChatAction extends AttachResourceAction {
 				)
 			}, {
 				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
+				group: '0_inline',
 				order: 3,
 				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection.negate())
 			}, {
@@ -321,7 +321,7 @@ class AttachSelectionToChatAction extends Action2 {
 				)
 			}, {
 				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
+				group: '0_inline',
 				order: 2,
 				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection)
 			}, {

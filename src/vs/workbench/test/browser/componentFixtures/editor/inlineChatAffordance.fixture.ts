@@ -39,7 +39,7 @@ function renderInlineChatAffordance({ container, disposableStore, theme }: Compo
 
 	// Register fake menu items scoped to this fixture's lifetime
 	disposableStore.add(MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
-		group: '0_chat', order: 2, when: ChatContextKeys.enabled,
+		group: '0_inline', order: 2, when: ChatContextKeys.enabled,
 		command: { id: 'workbench.action.chat.attachSelection', title: 'Add Selection to Chat', icon: Codicon.attach },
 	}));
 
