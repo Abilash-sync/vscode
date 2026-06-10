@@ -149,6 +149,9 @@ export class ConversationFeature implements IExtensionContribution {
 			this._activatedDisposables.add(this.registerRelatedInformationProviders());
 			this._activatedDisposables.add(this.registerParticipants(options));
 			this._activatedDisposables.add(this.instantiationService.createInstance(ContributionCollection, vscodeNodeChatContributions));
+			
+			// Show notification that Copilot features are ready
+			vscode.window.showInformationMessage('GitHub Copilot is ready to assist you!');
 		}
 	}
 
