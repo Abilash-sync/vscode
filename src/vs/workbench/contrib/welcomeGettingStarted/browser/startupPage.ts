@@ -56,7 +56,7 @@ export class StartupPageEditorResolverContribution extends Disposable implements
 			`${GettingStartedInput.RESOURCE.scheme}:/**`,
 			{
 				id: GettingStartedInput.ID,
-				label: localize('welcome.displayName', "Welcome Page"),
+				label: localize('welcome.displayName', "Welcome to the AI-integrated IDE"),
 				priority: RegisteredEditorPriority.builtin,
 			},
 			{
