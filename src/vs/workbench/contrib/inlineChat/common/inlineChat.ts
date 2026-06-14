@@ -22,7 +22,10 @@ export const enum InlineChatConfigKeys {
 }
 
 Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
-	id: 'editor',
+	id: 'inlineChat',
+	order: 30,
+	title: localize('inlineChatConfigurationTitle', "Inline Chat"),
+	type: 'object',
 	properties: {
 		[InlineChatConfigKeys.NotebookAgent]: {
 			markdownDescription: localize('notebookAgent', "Enable agent-like behavior for inline chat widget in notebooks."),
