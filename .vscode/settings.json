@@ -208,6 +208,7 @@
 	"azureMcp.serverMode": "all",
 	"azureMcp.readOnly": true,
 	"debug.breakpointsView.presentation": "tree",
+	"workbench.startupEditor": "welcomePage",
 	"chat.agentSkillsLocations": {
 		".github/skills/.local": true,
 		".agents/skills/.local": true,
