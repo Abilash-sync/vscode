@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="login-wrapper">
+            <div class="login-card">
+                <!-- Header Section -->
+                <div class="login-header">
+                    <div class="logo">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="6" width="28" height="20" rx="2" stroke="currentColor" stroke-width="2"/>
+                            <path d="M2 11h28" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="24" cy="20" r="2" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <h1>SecureBank</h1>
+                    <p class="subtitle">Welcome Back</p>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="login-form">
+                    <!-- Account ID Field -->
+                    <div class="form-group">
+                        <label for="accountId">Account ID or Email</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M2 4h16v12H2z" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M2 4l8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                            <input 
+                                type="text" 
+                                id="accountId" 
+                                name="accountId" 
+                                placeholder="Enter your Account ID or Email"
+                                required
+                                autocomplete="username"
+                            >
+                        </div>
+                        <span class="error-message" id="accountIdError"></span>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <rect x="4" y="9" width="12" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M6 9V6a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <circle cx="10" cy="13" r="1" fill="currentColor"/>
+                            </svg>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Enter your password"
+                                required
+                                autocomplete="current-password"
+                            >
+                            <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password visibility">
+                                <svg class="eye-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 4C5.5 4 1.7 7.2 0 11.8c1.7 4.6 5.5 7.8 10 7.8s8.3-3.2 10-7.8c-1.7-4.6-5.5-7.8-10-7.8zm0 12c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0-6.5c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z" fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="error-message" id="passwordError"></span>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="form-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="rememberMe" name="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password-link">Forgot Password?</a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="login-button" id="loginBtn">
+                        <span>Sign In</span>
+                        <svg class="button-loader" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2" stroke-dasharray="12" stroke-dashoffset="0" opacity="0.3"/>
+                            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2" stroke-dasharray="12" stroke-dashoffset="0"/>
+                        </svg>
+                    </button>
+
+                    <!-- Sign Up Link -->
+                    <div class="signup-section">
+                        <p>Don't have an account? <a href="#" class="signup-link">Sign up now</a></p>
+                    </div>
+                </form>
+
+                <!-- Security Features -->
+                <div class="security-features">
+                    <div class="security-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M14 2H2v8c0 3.3 2.7 6 6 6s6-2.7 6-6V2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>256-bit Encryption</span>
+                    </div>
+                    <div class="security-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/>
+                            <path d="M8 5v3l2 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        </svg>
+                        <span>2-Factor Auth</span>
+                    </div>
+                    <div class="security-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M11 2H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" stroke="currentColor" stroke-width="1.2"/>
+                            <path d="M5 6h6M5 9h6M5 12h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        </svg>
+                        <span>Legal Compliance</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Banner -->
+            <div class="login-banner">
+                <div class="banner-content">
+                    <h2>Your Financial Freedom Starts Here</h2>
+                    <p>Manage your money with confidence and security. Access your accounts anytime, anywhere.</p>
+                    
+                    <div class="banner-features">
+                        <div class="feature">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="currentColor"/>
+                            </svg>
+                            <div>
+                                <h3>Safe & Secure</h3>
+                                <p>Enterprise-grade security</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-2.96-3.83c-.3-.39-.97-.39-1.27 0-.39.5-.097 1.23.38 1.63l3.6 4.6c.3.39.97.39 1.27 0l3.6-4.6c.47-.6.09-1.13-.38-1.63-.39-.4-.97-.4-1.27 0z" fill="currentColor"/>
+                            </svg>
+                            <div>
+                                <h3>Real-time Updates</h3>
+                                <p>Instant transaction alerts</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 1C6.48 1 2 5.48 2 11c0 1.54.36 3.01 1 4.33V23l5.89-3.46A8.97 8.97 0 0012 21c5.52 0 10-4.48 10-10S17.52 1 12 1zm0 18c-1.41 0-2.73-.36-3.88-.99L7 21.14l1.39-4.77C6.59 14.73 6 13.41 6 12c0-3.31 2.69-6 6-6s6 2.69 6 6-2.69 6-6 6z" fill="currentColor"/>
+                            </svg>
+                            <div>
+                                <h3>24/7 Support</h3>
+                                <p>Always here to help</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial">
+                        <p>"SecureBank transformed how I manage my finances. It's intuitive, secure, and always available."</p>
+                        <p class="testimonial-author">- Sarah Johnson, CEO</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header success">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 24l6 6 12-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2>Login Successful!</h2>
+            <p>Welcome to SecureBank. You will be redirected shortly.</p>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header error">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 16l16 16M32 16l-16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h2>Login Failed</h2>
+            <p id="errorMessage">Invalid credentials. Please try again.</p>
+            <button class="modal-button" onclick="closeErrorModal()">Try Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
